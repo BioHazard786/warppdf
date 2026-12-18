@@ -1,0 +1,5 @@
+{
+  // Nitro merges this into the generated .output/server/wrangler.json (build with NITRO_PRESET=cloudflare_module).
+  "name": "warppdf",
+  "routes": [{ "pattern": "pdf.warplabs.info", "custom_domain": true }]
+}

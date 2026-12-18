@@ -1,0 +1,12 @@
+{
+  "ignorePatterns": [
+    "src/components/ui/**",
+    "src/routeTree.gen.ts",
+    ".output/**",
+    "public/theme.js",
+    "bun.lock",
+    ".claude/**",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
+}

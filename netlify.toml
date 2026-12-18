@@ -1,0 +1,8 @@
+[build]
+  base = "web"
+  # Netlify only detects bun.lockb, so install from bun.lock here.
+  command = "bun install --frozen-lockfile && bun run build:netlify"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

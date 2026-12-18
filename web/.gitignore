@@ -1,0 +1,13 @@
+node_modules
+.output
+.nitro
+.tanstack
+dist
+.wrangler
+.claude/
+.gortex/
+AGENTS.md
+CLAUDE.md
+.vercel
+.netlify
+dist

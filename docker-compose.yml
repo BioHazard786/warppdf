@@ -1,0 +1,15 @@
+# WarpPDF: one container serves the app. Put your own Caddy/Nginx in front (see DEPLOY.md).
+#
+#   docker compose up -d     # pulls ghcr.io/biohazard786/warppdf
+
+services:
+  warppdf:
+    image: ghcr.io/biohazard786/warppdf:${WARPPDF_VERSION:-latest}
+    container_name: warppdf
+    restart: unless-stopped
+    # Loopback only: put your reverse proxy in front for TLS.
+    ports:
+      - "127.0.0.1:${WARPPDF_PORT:-3000}:3000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

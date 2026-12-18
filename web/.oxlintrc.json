@@ -1,0 +1,8 @@
+{
+  "ignorePatterns": [
+    "src/components/ui/**",
+    "src/routeTree.gen.ts",
+    ".output/**",
+    "public/theme.js"
+  ]
+}
