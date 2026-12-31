@@ -1,7 +1,7 @@
 import { downloadZip } from "client-zip";
 import { useEffect, useState } from "react";
 
-import { type Slug, tools } from "@/tools";
+import { tools } from "@/tools";
 
 export const fits = (file: File, images: boolean) =>
   images
@@ -27,13 +27,14 @@ export function takeHandoff() {
   return files;
 }
 
-export async function download(files: File[], slug: Slug) {
+/** `name` names the zip when there is more than one file. */
+export async function download(files: File[], name: string) {
   const single = files.length === 1 ? files[0]! : null;
   const blob = single ?? (await downloadZip(files).blob());
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = single ? single.name : `${slug}.zip`;
+  a.download = single ? single.name : `${name}.zip`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

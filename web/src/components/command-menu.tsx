@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/command";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { useSidebar } from "@/components/ui/sidebar";
-import { GROUPS, tools, toolsIn } from "@/tools";
+import { GROUPS, allTools, toolsIn } from "@/tools";
 
 /** ⌘K palette plus G-sequence navigation (G then M = Merge PDF). Lives in the app shell. */
 export function CommandMenu() {
@@ -45,7 +45,7 @@ export function CommandMenu() {
       callback: () => navigate({ to: "/" }),
       options: { meta: { name: "Go to all tools" } },
     },
-    ...tools.map((t) => ({
+    ...allTools.map((t) => ({
       hotkey: ["G", t.key] as const,
       callback: () => goTool(t.slug),
       options: { meta: { name: `Go to ${t.name}` } },

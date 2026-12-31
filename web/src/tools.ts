@@ -1,6 +1,10 @@
 import {
   IconArrowsJoin,
   IconArrowsSplit,
+  IconCalculator,
+  IconFileInvoice,
+  IconFileSpreadsheet,
+  IconFileDollar,
   IconDropletHalf2,
   IconEraser,
   IconFileMinus,
@@ -24,6 +28,7 @@ export const GROUPS = [
   { name: "Convert", tint: "text-chart-2" },
   { name: "Edit", tint: "text-chart-3" },
   { name: "Secure", tint: "text-chart-4" },
+  { name: "Invoice", tint: "text-chart-5" },
 ] as const;
 
 // `key` is the second key of its G-sequence: G then M opens Merge PDF.
@@ -168,5 +173,46 @@ export const tools = [
 
 export type Slug = (typeof tools)[number]["slug"];
 
+// Kept out of `tools`: these make documents instead of taking files, so the file tools' lookups skip them.
+export const invoiceTools = [
+  {
+    slug: "gst-invoice",
+    key: "A",
+    group: "Invoice",
+    icon: IconFileInvoice,
+    name: "GST invoice maker",
+    tagline:
+      "Make GST invoices, proforma invoices, credit notes and delivery challans. Saved on this device as you type.",
+  },
+  {
+    slug: "quotation",
+    key: "Q",
+    group: "Invoice",
+    icon: IconFileDollar,
+    name: "Quotation maker",
+    tagline: "Send a quotation with GST, then turn it into an invoice in one click.",
+  },
+  {
+    slug: "gst-calculator",
+    key: "K",
+    group: "Invoice",
+    icon: IconCalculator,
+    name: "GST calculator",
+    tagline: "Add GST to a price or take it out, with the CGST, SGST and IGST split.",
+  },
+  {
+    slug: "bulk-invoices",
+    key: "B",
+    group: "Invoice",
+    icon: IconFileSpreadsheet,
+    name: "Bulk invoices",
+    tagline: "Turn a CSV from Excel or Sheets into one GST invoice PDF per row group, zipped.",
+  },
+] as const;
+
+export type InvoiceSlug = (typeof invoiceTools)[number]["slug"];
+
+export const allTools = [...tools, ...invoiceTools];
+
 export const toolsIn = (group: (typeof GROUPS)[number]["name"]) =>
-  tools.filter((t) => t.group === group);
+  allTools.filter((t) => t.group === group);

@@ -86,7 +86,8 @@ function Root() {
               className="flex-1 md:overflow-y-auto print:overflow-visible"
               data-scroll-restoration-id="app"
             >
-              <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 pt-10 pb-16 sm:px-8">
+              {/* Pages that need the room (the invoice editor) mark themselves with data-wide. */}
+              <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 pt-10 pb-16 has-data-wide:max-w-7xl sm:px-8">
                 <Outlet />
               </main>
             </div>
