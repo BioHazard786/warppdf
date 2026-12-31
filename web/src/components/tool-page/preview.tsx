@@ -46,7 +46,7 @@ export const Waiting = ({ item }: { item: Item }) => (
 );
 
 // Picking pages reads best as a grid; tools that change every page get big pages to read them by.
-const RANGED: Slug[] = ["split-pdf", "rotate-pdf", "pdf-to-jpg", "remove-pages"];
+const RANGED: Slug[] = ["split-pdf", "rotate-pdf", "pdf-to-jpg", "remove-pages", "replace-pages"];
 export const BIG: Slug[] = [
   "pdf-to-text",
   "flatten-pdf",
@@ -83,12 +83,14 @@ function Large({
 
 /** The file's pages, showing what the options will do: picked pages, turns, the stamp. */
 export function PagePreview({
+  title = "Preview",
   item,
   slug,
   form,
   disabled,
   onRanges,
 }: {
+  title?: string;
   item: Item;
   slug: Slug;
   form: Form;
@@ -97,7 +99,9 @@ export function PagePreview({
   onRanges: (ranges: string) => void;
 }) {
   const big = BIG.includes(slug);
-  const remove = slug === "remove-pages";
+  // Both take the picked pages out; Replace pages puts others in their place.
+  const verb = slug === "replace-pages" ? "replace" : "remove";
+  const remove = slug === "remove-pages" || slug === "replace-pages";
   const [limit, setLimit] = useState(FIRST);
   const [zoom, setZoom] = useState<number | null>(null);
   const thumbs = useThumbnails(
@@ -110,12 +114,12 @@ export function PagePreview({
   let typed: Set<number> | undefined;
   if (urls && RANGED.includes(slug))
     try {
-      // Empty means every page, except in Remove pages, where it means none go.
+      // Empty means every page, except in Remove and Replace pages, where it means none go.
       typed = new Set(remove && !form.ranges.trim() ? [] : parseRanges(form.ranges, count));
     } catch {
       // a range still being typed; the run explains what is wrong with it
     }
-  // Lit pages are the ones the tool works on; in Remove pages, the ones that stay.
+  // Lit pages are the ones the tool works on; in Remove and Replace pages, the ones that stay.
   const lit = (i: number) => !typed || typed.has(i) !== remove;
   const pick = (i: number) => {
     const next = new Set(typed ?? (remove ? [] : [...Array(count).keys()]));
@@ -177,7 +181,7 @@ export function PagePreview({
       : `${count} page${count === 1 ? "" : "s"}`);
 
   return (
-    <Section title="Preview" aside={aside}>
+    <Section title={title} aside={aside}>
       {item.status !== "ok" ? (
         <Waiting item={item} />
       ) : thumbs.error ? (
@@ -248,7 +252,7 @@ export function PagePreview({
                     type="button"
                     disabled={disabled}
                     aria-pressed={remove ? !on : on}
-                    aria-label={`${remove ? "Remove" : "Include"} page ${i + 1}`}
+                    aria-label={`${remove ? verb : "Include"} page ${i + 1}`}
                     onClick={() => pick(i)}
                     className={cn(
                       "flex w-full min-w-0 flex-col gap-1.5 rounded-xl border bg-card p-2 transition-[opacity,border-color] outline-none hover:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none",
@@ -258,7 +262,7 @@ export function PagePreview({
                     <Thumb src={url} alt="" turns={turns(i)} />
                     <span className="text-center font-mono text-xs text-muted-foreground tabular-nums">
                       {i + 1}
-                      {remove && !on && " · removed"}
+                      {remove && !on && ` · ${verb}d`}
                     </span>
                   </button>
                   <Button
@@ -278,7 +282,7 @@ export function PagePreview({
           {!disabled && (
             <p className="text-xs text-muted-foreground">
               {remove
-                ? "Click the pages to remove, or type them in Options."
+                ? `Click the pages to ${verb}, or type them in Options.`
                 : "Click a page to leave it out, or type the pages in Options."}
             </p>
           )}
@@ -293,7 +297,7 @@ export function PagePreview({
               >
                 <DialogTitle className="font-mono tabular-nums">
                   Page {zoom + 1} / {count}
-                  {remove && !lit(zoom) && " · removed"}
+                  {remove && !lit(zoom) && ` · ${verb}d`}
                 </DialogTitle>
                 <Large key={zoom} item={item} index={zoom} src={urls[zoom]!} turns={turns(zoom)} />
                 <div className="flex items-center justify-between gap-2">
@@ -317,7 +321,7 @@ export function PagePreview({
                   >
                     {remove
                       ? lit(zoom)
-                        ? "remove this page"
+                        ? `${verb} this page`
                         : "keep this page"
                       : lit(zoom)
                         ? "leave this page out"

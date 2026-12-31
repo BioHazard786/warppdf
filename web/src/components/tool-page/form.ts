@@ -5,6 +5,7 @@ import type { Slug } from "@/tools";
 
 export const initial = {
   ranges: "",
+  source: "",
   each: "one",
   turns: "1",
   level: "balanced",
@@ -35,6 +36,7 @@ export const ACTIONS: Record<Slug, string> = {
   "watermark-pdf": "Add watermark",
   "add-page-numbers": "Add numbers",
   "remove-pages": "Remove pages",
+  "replace-pages": "Replace pages",
   "pdf-to-text": "Extract text",
   "flatten-pdf": "Flatten",
   "repair-pdf": "Repair",
@@ -51,6 +53,8 @@ export function options(slug: Slug, f: Form, pages: PageItem[] | null): Options 
       return { op: "organize", pages: pages ?? [] };
     case "remove-pages":
       return { op: "remove-pages", ranges: f.ranges };
+    case "replace-pages":
+      return { op: "replace-pages", ranges: f.ranges, source: f.source };
     case "pdf-to-text":
       return { op: "text" };
     case "flatten-pdf":

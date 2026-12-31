@@ -116,6 +116,23 @@ export function extract(bytes: Uint8Array, groups: number[][]): Uint8Array[] {
   );
 }
 
+/** Page `targets[n]` makes way for page `sources[n]` of `other`; both zero-based. */
+export function replace(
+  bytes: Uint8Array,
+  targets: number[],
+  other: Uint8Array,
+  sources: number[],
+): Uint8Array {
+  if (targets.length !== sources.length)
+    throw new Error(
+      `Pages are swapped one for one, but you picked ${targets.length} to replace and ${sources.length} to put in.`,
+    );
+  const count = pageCount(bytes);
+  const order = [...Array(count).keys()];
+  targets.forEach((target, n) => (order[target] = count + sources[n]!));
+  return extract(merge([bytes, other]), [order])[0]!;
+}
+
 /** `rotate` is in clockwise quarter turns, added to the page's own rotation. */
 export function arrange(bytes: Uint8Array, pages: { index: number; rotate: number }[]): Uint8Array {
   if (pages.length === 0) throw new Error("A PDF needs at least one page.");

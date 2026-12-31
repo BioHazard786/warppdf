@@ -130,6 +130,14 @@ async function run(job: Job): Promise<Output[]> {
       // Copied into a new document: deleting in place can leave the removed pages' content in the file.
       return [{ name: name("trimmed"), bytes: pdf.extract(bytes, [kept])[0]! }];
     }
+    case "replace-pages": {
+      if (!job.files[1]) throw new Error("Add the PDF the new pages come from.");
+      if (!job.ranges.trim()) throw new Error("Type the pages to replace, for example 2, 5-7.");
+      const other = await open(job, 1);
+      const targets = [...new Set(parseRanges(job.ranges, pdf.pageCount(bytes)))];
+      const sources = parseRanges(job.source, pdf.pageCount(other));
+      return [{ name: name("replaced"), bytes: pdf.replace(bytes, targets, other, sources) }];
+    }
     case "flatten":
       return [{ name: name("flattened"), bytes: pdf.flatten(bytes) }];
     case "text": {

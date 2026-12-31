@@ -200,6 +200,29 @@ export function fields(slug: Slug, f: Form, set: (patch: Partial<Form>) => void)
           onChange={(e) => set({ ranges: e.target.value })}
         />
       );
+    case "replace-pages":
+      return (
+        <>
+          <Text
+            id="ranges"
+            label="Pages to replace"
+            icon={IconFiles}
+            placeholder="2, 5-7"
+            hint="For example 2, 5-7, 10-, or click pages in the preview."
+            value={f.ranges}
+            onChange={(e) => set({ ranges: e.target.value })}
+          />
+          <Text
+            id="source"
+            label="Pages to put in"
+            icon={IconFiles}
+            placeholder="all"
+            hint="From the second PDF, one for each page replaced, in order. Empty means every page."
+            value={f.source}
+            onChange={(e) => set({ source: e.target.value })}
+          />
+        </>
+      );
     case "split-pdf":
       return (
         <>

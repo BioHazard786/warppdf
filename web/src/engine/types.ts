@@ -13,6 +13,8 @@ export type Options =
   | { op: "watermark"; text: string; opacity: number; diagonal: boolean }
   | { op: "page-numbers"; position: NumberPosition; start: number; total: boolean }
   | { op: "remove-pages"; ranges: string }
+  /** `ranges` are pages of the first file, `source` the pages of the second that take their place. */
+  | { op: "replace-pages"; ranges: string; source: string }
   | { op: "flatten" }
   | { op: "text" }
   | { op: "repair" }

@@ -12,6 +12,7 @@ import {
   IconLockOpen,
   IconPhoto,
   IconPhotoUp,
+  IconReplace,
   IconRotateClockwise,
   IconStack2,
   IconTool,
@@ -66,6 +67,14 @@ export const tools = [
     icon: IconFileMinus,
     name: "Remove pages",
     tagline: "Delete the pages you don't want and keep the rest.",
+  },
+  {
+    slug: "replace-pages",
+    key: "L",
+    group: "Organize",
+    icon: IconReplace,
+    name: "Replace pages",
+    tagline: "Swap pages of a PDF for pages from another one.",
   },
   {
     slug: "compress-pdf",

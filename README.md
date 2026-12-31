@@ -17,6 +17,7 @@ Part of the Warp family: [warplabs.info](https://warplabs.info).
 | Merge | Combine several PDFs into one |
 | Split | Extract a page range, or save each page as its own PDF |
 | Organize | Reorder, rotate and delete pages from thumbnails |
+| Replace pages | Swap pages for pages from another PDF, one for one |
 | Rotate | Turn all pages or a range |
 | Compress | Re-encode images and repack the file |
 | PDF to JPG | Export pages as JPG or PNG, 72 to 300 dpi |
@@ -70,7 +71,7 @@ TanStack Start (prerendered, served by Bun), React 19, Tailwind 4, shadcn on Bas
 ## Known limits
 
 - Files are processed in memory, so the ceiling is your device's RAM.
-- Merge, split and organize copy pages into a new document, so bookmarks don't carry over.
+- Merge, split, organize and replace copy pages into a new document, so bookmarks don't carry over.
 - Watermark text is Latin-only for now.
 
 ## License

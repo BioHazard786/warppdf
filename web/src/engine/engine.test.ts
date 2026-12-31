@@ -73,6 +73,18 @@ describe("pdfium", () => {
   test("extract", () => {
     expect(pdf.extract(three, [[0, 2], [1]]).map(pdf.pageCount)).toEqual([2, 1]);
   });
+  test("replace swaps pages one for one", async () => {
+    const wide = pdf.imagesToPdf([image(300, 100), image(400, 100)], "fit");
+    const widths: number[] = [];
+    await pdf.renderPages(
+      pdf.replace(three, [2, 0], wide, [0, 1]),
+      (n) => [...Array(n).keys()],
+      () => 1,
+      async (img) => void widths.push(img.width),
+    );
+    expect(widths).toEqual([300, 75, 225]);
+    expect(() => pdf.replace(three, [0], wide, [0, 1])).toThrow(/one for one/);
+  });
   test("arrange drops and reorders pages", () => {
     const out = pdf.arrange(three, [
       { index: 2, rotate: 1 },

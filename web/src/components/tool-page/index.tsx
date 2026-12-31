@@ -25,6 +25,8 @@ import type { Slug } from "@/tools";
 export function ToolPage({ slug }: { slug: Slug }) {
   const images = slug === "jpg-to-pdf";
   const many = images || slug === "merge-pdf";
+  // Replace pages: files[0] is the PDF to change, files[1] the one its new pages come from.
+  const pair = slug === "replace-pages";
   // Unlock PDF takes the password in its options, and images can't be encrypted.
   const probes = !images && slug !== "unlock-pdf";
   const [files, setFiles] = useState<Item[]>([]);
@@ -83,14 +85,16 @@ export function ToolPage({ slug }: { slug: Slug }) {
     const ok = added.filter((f) => fits(f, images));
     restoredPages.current = null;
     setKeepError("");
-    const items = (many ? ok : ok.slice(0, 1)).map((file): Item => ({
+    const items = (many ? ok : ok.slice(0, pair && !files.length ? 2 : 1)).map((file): Item => ({
       id: nextId.current++,
       file,
       status: probes ? "checking" : "ok",
       password: "",
     }));
     if (items.length) {
-      setFiles((prev) => (many ? [...prev, ...items] : items));
+      setFiles((prev) =>
+        many ? [...prev, ...items] : pair ? [...prev.slice(0, 1), ...items] : items,
+      );
       setPages(null);
       saveInputs(items.map((i) => i.file)).then(
         (ids) => ids.forEach((storedId, i) => update(items[i]!.id, { storedId })),
@@ -116,7 +120,8 @@ export function ToolPage({ slug }: { slug: Slug }) {
     if (sent) return add(sent);
     const draft = await loadDraft(slug).catch(() => null);
     if (!draft || nextId.current > 0) return; // the visitor was faster than the database
-    if (draft.files.length) {
+    // With one of a pair gone, the other could come back in the wrong role.
+    if (draft.files.length && !(pair && draft.missing)) {
       add(draft.files);
       restoredPages.current = draft.pages;
       setForm({ ...initial, ...draft.form });
@@ -228,7 +233,15 @@ export function ToolPage({ slug }: { slug: Slug }) {
           onFiles={add}
           multiple={many}
           accept={images ? "image/*" : "application/pdf,.pdf"}
-          title={images ? "Drop images here" : many ? "Drop PDFs here" : "Drop a PDF here"}
+          title={
+            images
+              ? "Drop images here"
+              : many
+                ? "Drop PDFs here"
+                : pair
+                  ? "Drop the PDF to change here"
+                  : "Drop a PDF here"
+          }
           hints={
             images
               ? ["JPG · PNG · WebP · GIF", "many at once"]
@@ -251,7 +264,8 @@ export function ToolPage({ slug }: { slug: Slug }) {
     unlocked &&
     (slug !== "merge-pdf" || files.length > 1) &&
     (slug !== "organize-pdf" || pages !== null) &&
-    (slug !== "remove-pages" || form.ranges.trim() !== "") &&
+    (!pair || files.length === 2) &&
+    ((slug !== "remove-pages" && !pair) || form.ranges.trim() !== "") &&
     // A typo here would lock the copy for good, so both fields must agree before it runs.
     (slug !== "protect-pdf" || (form.password !== "" && form.password === form.confirm));
 
@@ -301,6 +315,10 @@ export function ToolPage({ slug }: { slug: Slug }) {
       "Add at least one more PDF to merge."
     ) : slug === "remove-pages" && !form.ranges.trim() ? (
       "Pick the pages to remove first."
+    ) : pair && files.length === 1 ? (
+      "Add the PDF the new pages come from."
+    ) : pair && !form.ranges.trim() ? (
+      "Pick the pages to replace first."
     ) : running && many ? (
       <span className="font-mono tabular-nums">{progress}</span>
     ) : null;
@@ -385,13 +403,28 @@ export function ToolPage({ slug }: { slug: Slug }) {
         )}
       </Section>
     ) : (
-      <PagePreview
-        item={single}
-        slug={slug}
-        form={form}
-        disabled={running}
-        onRanges={(ranges) => set({ ranges })}
-      />
+      <>
+        <PagePreview
+          title={pair ? "Pages to replace" : undefined}
+          item={single}
+          slug={slug}
+          form={form}
+          disabled={running}
+          onRanges={(ranges) => set({ ranges })}
+        />
+        {files[1] && (
+          // Picking the pages to put in works just like picking the ones to split off.
+          <PagePreview
+            key={files[1].id}
+            title="Pages to put in"
+            item={files[1]}
+            slug="split-pdf"
+            form={{ ...form, ranges: form.source }}
+            disabled={running}
+            onRanges={(source) => set({ source })}
+          />
+        )}
+      </>
     );
 
   return (
@@ -410,7 +443,7 @@ export function ToolPage({ slug }: { slug: Slug }) {
           <input
             ref={input}
             type="file"
-            multiple
+            multiple={many}
             hidden
             accept={images ? "image/*" : "application/pdf,.pdf"}
             onChange={(e) => {
@@ -438,6 +471,26 @@ export function ToolPage({ slug }: { slug: Slug }) {
                 onRetry={state.phase === "failed" && ready ? () => void start() : undefined}
                 onRemove={() => (state.phase === "running" ? state.abort.abort() : change([]))}
               />
+            </Section>
+          )}
+          {pair && (
+            <Section title="New pages from">
+              {files[1] ? (
+                <FileRow
+                  item={files[1]}
+                  // The first row reports a failure; once is enough.
+                  state={state.phase === "failed" ? { phase: "idle" } : state}
+                  progress={progress}
+                  prompt={prompt(files[1])}
+                  onRemove={() =>
+                    state.phase === "running" ? state.abort.abort() : change([single])
+                  }
+                />
+              ) : (
+                <Button type="button" variant="outline" onClick={() => input.current?.click()}>
+                  <IconPlus data-icon="inline-start" /> Choose a PDF
+                </Button>
+              )}
             </Section>
           )}
 
