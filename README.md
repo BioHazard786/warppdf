@@ -27,6 +27,17 @@ Part of the Warp family: [warplabs.info](https://warplabs.info).
 | Watermark | Stamp text across every page |
 | Page numbers | Number pages, six positions |
 
+### Invoices
+
+For businesses in India. Documents are saved in your browser, on your device, as you type.
+
+| Tool | What it does |
+| --- | --- |
+| GST invoice maker | Invoices, proforma invoices, credit notes and delivery challans, with a UPI payment QR code on invoices and proformas |
+| Quotation maker | Quotations with GST, turned into an invoice in one click |
+| GST calculator | Add GST to a price or take it out, split into CGST, SGST and IGST |
+| Bulk invoices | Turn a CSV from Excel or Sheets into a zip of GST invoice PDFs |
+
 ## Why trust it
 
 - **There is nowhere for your file to go.** The server only hands out the app. PDF work runs in a Web Worker in your tab.
@@ -67,6 +78,7 @@ TanStack Start (prerendered, served by Bun), React 19, Tailwind 4, shadcn on Bas
 
 - [PDFium](https://pdfium.googlesource.com/pdfium/) (BSD-3-Clause / Apache-2.0), via [@embedpdf/pdfium](https://www.npmjs.com/package/@embedpdf/pdfium) (MIT)
 - [qpdf](https://github.com/qpdf/qpdf) (Apache-2.0), via [@neslinesli93/qpdf-wasm](https://www.npmjs.com/package/@neslinesli93/qpdf-wasm) (ISC)
+- [Takumi](https://takumi.kane.tw/docs/) (MIT / Apache-2.0), which draws the invoice PDFs
 
 ## Known limits
 
